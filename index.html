@@ -1,0 +1,1603 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>老鼠排版 - 公众号自动排版工具</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'PingFang SC', 'Hiragino Sans GB', sans-serif;
+      background: #f0f4f8;
+      min-height: 100vh;
+      color: #1d1d1f;
+      line-height: 1.47059;
+      font-weight: 400;
+      letter-spacing: -0.022em;
+    }
+
+    .container {
+      max-width: 1680px;
+      margin: 0 auto;
+      padding: 60px 80px;
+    }
+
+    /* Header */
+    header {
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+      padding: 8px 50px 6px 50px;
+      text-align: center;
+      margin: -60px -80px 60px -80px;
+      border-radius: 20px 20px 0 0;
+    }
+
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 1px;
+    }
+
+    .brand-icon {
+      font-size: 48px;
+    }
+
+    .brand-name {
+      font-size: 56px;
+      font-weight: 900;
+      color: white;
+      letter-spacing: 2px;
+    }
+
+    .brand-slogan {
+      font-size: 22px;
+      color: rgba(255, 255, 255, 0.8);
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+
+    .divider {
+      width: 200px;
+      height: 2px;
+      background: rgba(255, 255, 255, 0.2);
+      margin: 0 auto 3px auto;
+    }
+
+    .header-desc {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 5px 24px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      margin-top: 8px;
+    }
+
+    .header-desc span {
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    .follow-us {
+      display: inline-block;
+      background: linear-gradient(135deg, #ffeef8 0%, #fff5f0 100%);
+      padding: 5px 20px;
+      border-radius: 12px;
+      border: 2px solid transparent;
+      border-image: linear-gradient(to right, #ff6b9d, #ffc75f, #70c1b3) 1;
+      box-shadow: 0 4px 14px rgba(255, 107, 157, 0.12);
+      margin-top: 8px;
+    }
+
+    .follow-us span {
+      font-size: 14px;
+      color: #666;
+    }
+
+    .follow-us strong {
+      color: #ff6b9d;
+      font-weight: 700;
+    }
+
+    /* Main Content - Three Column Layout */
+    .main-content {
+      display: grid;
+      grid-template-columns: 1fr 1fr 180px;
+      gap: 24px;
+    }
+
+    .input-section,
+    .preview-section,
+    .style-selector {
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 32px;
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
+      transition: box-shadow 0.3s ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .style-selector {
+      padding: 24px 20px;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+
+    .section-header h2 {
+      font-size: 28px;
+      line-height: 1.14286;
+      font-weight: 600;
+      letter-spacing: 0.007em;
+      background: linear-gradient(135deg, #1a1a2e 0%, #3b4998 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* Buttons */
+    button {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 980px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 400;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.6, 1);
+      letter-spacing: -0.016em;
+    }
+
+    .btn-clear {
+      background: #f5f5f7;
+      color: #1d1d1f;
+      border: 1px solid #d2d2d7;
+    }
+
+    .btn-clear:hover {
+      background: #e8e8ed;
+    }
+
+    .btn-copy {
+      background: #1a1a2e;
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(26, 26, 46, 0.3);
+    }
+
+    .btn-copy:hover {
+      background: #2d2d4a;
+    }
+
+    /* AI Helper Box */
+    .ai-helper-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #1a1a2e;
+      margin-bottom: 10px;
+      line-height: 1.4;
+    }
+
+    .ai-helper-box {
+      background: linear-gradient(135deg, #f8fafc 0%, #e8edf5 100%);
+      border: 2px solid #c7d2de;
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin-bottom: 20px;
+    }
+
+    .ai-step {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .ai-step-number {
+      font-size: 20px;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .ai-step-text {
+      font-size: 13px;
+      color: #1d1d1f;
+      font-weight: 500;
+      line-height: 1.4;
+    }
+
+    .ai-prompt-wrapper {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 12px;
+      align-items: flex-start;
+    }
+
+    .ai-prompt-content {
+      flex: 1;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 12px;
+      color: #475569;
+      line-height: 1.6;
+      max-height: 75px;
+      overflow-y: auto;
+      font-family: inherit;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+
+    .btn-copy-prompt {
+      background: #1a1a2e;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+      box-shadow: 0 2px 8px rgba(26, 26, 46, 0.25);
+      flex-shrink: 0;
+    }
+
+    .btn-copy-prompt:hover {
+      background: #2d2d4a;
+    }
+
+    .btn-copy-container {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .prompt-hint {
+      font-size: 11px;
+      color: #94a3b8;
+      line-height: 1.3;
+      text-align: center;
+      font-weight: 500;
+    }
+
+    /* Visual Guide Arrow */
+    .visual-guide-arrow {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin: 8px 0;
+    }
+
+    .arrow-line {
+      width: 2px;
+      height: 20px;
+      background: repeating-linear-gradient(
+        to bottom,
+        #3b4998 0,
+        #3b4998 4px,
+        transparent 4px,
+        transparent 8px
+      );
+    }
+
+    .arrow-tip {
+      font-size: 16px;
+      color: #3b4998;
+      line-height: 1;
+      margin-top: -3px;
+    }
+
+    /* Input Area */
+    .input-area {
+      width: 100%;
+      flex: 1;
+      border: 1px solid #d2d2d7;
+      border-radius: 12px;
+      padding: 16px;
+      font-size: 15px;
+      line-height: 1.6;
+      resize: none;
+      font-family: inherit;
+      transition: all 0.2s ease;
+      background: #fbfbfd;
+      color: #1d1d1f;
+      min-height: 400px;
+    }
+
+    .input-area:focus {
+      outline: none;
+      border-color: #3b4998;
+      background: #ffffff;
+      box-shadow: 0 0 0 4px rgba(59, 73, 152, 0.08);
+    }
+
+    .input-area::placeholder {
+      color: #86868b;
+    }
+
+    /* Preview Area */
+    .preview-area {
+      flex: 1;
+      border: 1px solid #d2d2d7;
+      border-radius: 12px;
+      padding: 32px;
+      background: #ffffff;
+      overflow-y: auto;
+      min-height: 400px;
+      transition: all 0.2s ease;
+    }
+
+    .preview-area:hover {
+      border-color: #b8b8bd;
+    }
+
+    .preview-area .placeholder {
+      color: #86868b;
+      text-align: center;
+      padding: 60px 20px;
+      font-size: 17px;
+    }
+
+    /* Style Tabs */
+    .style-tabs {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow-y: auto;
+      max-height: calc(100vh - 200px);
+    }
+
+    .category-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .category-tab {
+      padding: 12px 16px;
+      background: #f5f5f7;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 22px;
+      transition: all 0.2s ease;
+      color: #1d1d1f;
+      font-weight: 600;
+      letter-spacing: -0.016em;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+      text-align: left;
+      width: 100%;
+      position: relative;
+    }
+
+    .category-tab::after {
+      content: '▼';
+      position: absolute;
+      right: 16px;
+      top: 50%;
+      transform: translateY(-50%) rotate(-90deg);
+      transition: transform 0.2s ease;
+      font-size: 10px;
+    }
+
+    .category-tab.active::after {
+      transform: translateY(-50%) rotate(0deg);
+    }
+
+    .category-tab:hover {
+      background: #e8e8ed;
+    }
+
+    .category-tab.active {
+      background: linear-gradient(135deg, #1a1a2e 0%, #2d2d4a 100%);
+      color: #f5f5f7;
+      border-color: #1a1a2e;
+    }
+
+    .templates-container {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-height: 0;
+      overflow: hidden;
+      opacity: 0;
+      transition: all 0.3s ease;
+      padding-left: 12px;
+    }
+
+    .templates-container.expanded {
+      max-height: 1000px;
+      opacity: 1;
+      margin-top: 4px;
+    }
+
+    .tab {
+      padding: 12px 16px;
+      background: #f5f5f7;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: all 0.2s ease;
+      color: #1d1d1f;
+      font-weight: 500;
+      letter-spacing: -0.016em;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+      text-align: center;
+      width: 100%;
+    }
+
+    .tab:hover {
+      background: #e8e8ed;
+      transform: translateX(2px);
+    }
+
+    .secondary-tab {
+      padding: 8px 12px;
+      font-size: 14px;
+      font-weight: 400;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+      border-radius: 8px;
+      background: #fbfbfd;
+    }
+
+    .secondary-tab:hover {
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+      background: #f5f5f7;
+    }
+
+    .secondary-tab.active {
+      background: linear-gradient(135deg, #1a1a2e 0%, #3b4998 100%);
+      color: #ffffff;
+      border-color: #1a1a2e;
+      box-shadow: 0 2px 8px rgba(26, 26, 46, 0.3);
+    }
+
+    /* Style Count Badge */
+    .style-count {
+      margin-top: 16px;
+      padding: 12px;
+      text-align: center;
+      background: linear-gradient(135deg, #f8fafc 0%, #e8edf5 100%);
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .style-count p {
+      margin: 0;
+      font-size: 13px;
+      color: #64748b;
+      font-weight: 500;
+    }
+
+    .style-count strong {
+      color: #1a1a2e;
+    }
+
+    /* Footer */
+    footer {
+      background: transparent;
+      padding: 40px 20px 20px;
+      text-align: center;
+      color: #86868b;
+      font-size: 12px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.9);
+      background: white;
+      border-radius: 16px;
+      padding: 28px 40px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+      z-index: 10000;
+      opacity: 0;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      pointer-events: none;
+      max-width: 460px;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+      pointer-events: auto;
+    }
+
+    .toast-icon {
+      font-size: 56px;
+      margin-bottom: 16px;
+    }
+
+    .toast-title {
+      font-size: 24px;
+      font-weight: 700;
+      color: #10b981;
+      margin-bottom: 12px;
+    }
+
+    .toast-message {
+      font-size: 16px;
+      color: #64748b;
+      line-height: 1.6;
+      font-weight: 500;
+    }
+
+    .toast-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.4);
+      z-index: 9999;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      pointer-events: none;
+    }
+
+    .toast-overlay.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Responsive */
+    @media (max-width: 1400px) {
+      .main-content {
+        grid-template-columns: 1fr 1fr 150px;
+        gap: 20px;
+      }
+      .style-selector {
+        padding: 20px 16px;
+      }
+    }
+
+    @media (max-width: 1068px) {
+      .container {
+        padding: 40px 40px;
+      }
+      header {
+        margin: -40px -40px 40px -40px;
+        padding: 40px 30px 30px 30px;
+      }
+      .brand-name {
+        font-size: 40px;
+      }
+      .brand-slogan {
+        font-size: 19px;
+      }
+      .main-content {
+        grid-template-columns: 1fr;
+        gap: 24px;
+      }
+      .style-tabs {
+        flex-direction: row;
+        flex-wrap: wrap;
+        max-height: none;
+      }
+    }
+
+    @media (max-width: 734px) {
+      .container {
+        padding: 24px 20px;
+      }
+      header {
+        margin: -24px -20px 32px -20px;
+        padding: 30px 20px 25px 20px;
+        border-radius: 0;
+      }
+      .brand-icon {
+        font-size: 36px;
+      }
+      .brand-name {
+        font-size: 32px;
+      }
+      .input-section,
+      .preview-section {
+        padding: 20px;
+      }
+    }
+
+    /* Scrollbar */
+    .preview-area::-webkit-scrollbar,
+    .ai-prompt-content::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    .preview-area::-webkit-scrollbar-track,
+    .ai-prompt-content::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .preview-area::-webkit-scrollbar-thumb,
+    .ai-prompt-content::-webkit-scrollbar-thumb {
+      background: #d2d2d7;
+      border-radius: 4px;
+    }
+
+    .preview-area::-webkit-scrollbar-thumb:hover,
+    .ai-prompt-content::-webkit-scrollbar-thumb:hover {
+      background: #b8b8bd;
+    }
+
+    .style-tabs::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .style-tabs::-webkit-scrollbar-thumb {
+      background: #d2d2d7;
+      border-radius: 2px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand-logo">
+        <span class="brand-icon">🐭</span>
+        <span class="brand-name">老鼠排版</span>
+      </div>
+      <div class="brand-slogan">专业公众号排版 · 3秒搞定 · 即粘即用</div>
+      <div class="divider"></div>
+      <div class="header-desc">
+        <span>支持多级标题 · 多种模板 · 一键复制</span>
+      </div>
+      <div class="follow-us">
+        <span>更多资讯请关注公众号：<strong>Super 杰瑞</strong></span>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <!-- 左侧输入区域 -->
+      <div class="input-section">
+        <div class="ai-helper-title">还没有规范格式的文章？3步搞定！</div>
+
+        <div class="ai-helper-box">
+          <div class="ai-step">
+            <div class="ai-step-number">1️⃣</div>
+            <div class="ai-step-text">复制下面框里的提示词发给 AI</div>
+          </div>
+          <div class="ai-prompt-wrapper">
+            <div class="ai-prompt-content" id="aiPromptText">请将我提供的内容，按照以下专用的结构进行整理排版：
+
+1. 【一级标题】：必须以"一、二、三……"开头。⚠️注意：编号后只能跟简短的标题文字（不超过20字），正文内容必须换行另起！
+2. 【二级标题】：必须以"（一）（二）（三）……"开头，规则同一级标题。
+3. 【三级标题】：必须以"1、2、3……"开头。
+4. 【列表项】：以"-"开头，适合罗列短句。
+5. 【段落】：不同内容块之间留一个空行，以便自动分段。
+6. 【处理规则】：
+   - 如果原文是大段文字，请你提炼出简短的"小标题"放在编号后，将原文作为正文放在下一行。
+   - 严格保留原文核心信息，不随意删减，但可以微调结构以适应上述层级。尽量使用上面前5点，保证文章的整体层次感清晰。
+7. 【绝对禁忌】：
+   - 严禁使用 Markdown 加粗符号（如 **粗体** ），直接输出纯文字。
+   - 严禁输出任何"好的"、"如下所示"等客套话或开场白。
+   - 严禁输出多个版本，只给一个最终结果。
+   - 此时此刻，你就是一个莫得感情的格式化机器，只输出结果。</div>
+            <div class="btn-copy-container">
+              <button class="btn-copy-prompt" id="btnCopyPrompt" onclick="copyPrompt()">复制提示词</button>
+              <span class="prompt-hint">（发给 AI 使用）</span>
+            </div>
+          </div>
+
+          <div class="ai-step">
+            <div class="ai-step-number">2️⃣</div>
+            <div class="ai-step-text">把你的原始文章也发给 AI</div>
+          </div>
+
+          <div class="ai-step">
+            <div class="ai-step-number">3️⃣</div>
+            <div class="ai-step-text">把 AI 整理好的内容粘到下方文本框 ⬇️</div>
+          </div>
+        </div>
+
+        <div class="visual-guide-arrow">
+          <div class="arrow-line"></div>
+          <div class="arrow-tip">▼</div>
+        </div>
+
+        <div class="section-header">
+          <h2>原始文本</h2>
+          <button class="btn-clear" onclick="clearInput()">清空</button>
+        </div>
+        <textarea
+          id="inputText"
+          class="input-area"
+          placeholder="一、标题一&#10;（一）副标题&#10;1、小标题&#10;- 列表项&#10;&#10;正文内容在这里..."></textarea>
+      </div>
+
+      <!-- 中间预览区域 -->
+      <div class="preview-section">
+        <div class="section-header">
+          <h2>预览效果</h2>
+          <button class="btn-copy" id="btnCopyMain" onclick="copyToClipboard()">复制到公众号</button>
+        </div>
+        <div id="previewArea" class="preview-area">
+          <p class="placeholder">左侧输入内容后，这里将显示排版效果...</p>
+        </div>
+      </div>
+
+      <!-- 右侧样式选择区域 -->
+      <div class="style-selector">
+        <div class="section-header">
+          <h2>选择样式</h2>
+        </div>
+
+        <div class="style-tabs" id="styleTabs"></div>
+
+        <div class="style-count">
+          <p>共 <strong>33</strong> 种样式模板</p>
+        </div>
+      </div>
+    </main>
+
+    <footer>
+      <p>© 2026 公众号自动排版工具</p>
+    </footer>
+  </div>
+
+  <div class="toast-overlay" id="toastOverlay"></div>
+  <div class="toast" id="toast">
+    <div class="toast-icon">✅</div>
+    <div class="toast-title">复制成功</div>
+    <div class="toast-message" id="toastMessage">已复制到剪贴板</div>
+  </div>
+
+  <script>
+    // ============ Templates ============
+    const TEMPLATES = {
+      // 简约专业
+      'modern-business': {
+        id: 'modern-business',
+        name: '现代商务',
+        category: '简约专业',
+        style: {
+          container: 'font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; line-height: 1.75; color: #333333; font-size: 15px; background: #ffffff; padding: 28px 20px;',
+          h1: 'font-size: 22px; font-weight: 800; color: #1e293b; margin: 32px 0 20px 0; line-height: 1.4; padding: 16px 20px 16px 24px; background: linear-gradient(to right, #f8fafc 0%, #ffffff 100%); border-left: 6px solid #2563eb; border-radius: 0 8px 8px 0; letter-spacing: 0.5px; box-shadow: 0 2px 8px rgba(37, 99, 235, 0.08);',
+          h2: 'font-size: 19px; font-weight: 700; color: #334155; margin: 28px 0 16px 0; line-height: 1.5; padding: 14px 18px 14px 20px; background: #fef3c7; border-left: 4px solid #f97316; border-radius: 0 6px 6px 0; letter-spacing: 0.3px;',
+          h3: 'font-size: 17px; font-weight: 700; color: #475569; margin: 24px 0 14px 0; line-height: 1.5; padding: 10px 16px 10px 16px; border-left: 3px solid #94a3b8; letter-spacing: 0.2px;',
+          paragraph: 'margin: 14px 0; line-height: 1.85; color: #475569; font-size: 15px; text-align: justify; letter-spacing: 0.3px;',
+          listContainer: 'margin: 20px 0; padding: 20px 18px; background: #f8fafc; border-radius: 10px; border: 1px solid #e2e8f0;',
+          listItem: 'margin: 12px 0; line-height: 1.8; color: #475569; font-size: 15px; display: flex; align-items: flex-start; padding-left: 4px;',
+          listMarker: 'color: #f97316; margin-right: 10px; font-size: 18px; font-weight: 900; flex-shrink: 0; line-height: 1.8;',
+          spacing: 'height: 16px;'
+        }
+      },
+      'minimal-line': {
+        id: 'minimal-line',
+        name: '极简线条',
+        category: '简约专业',
+        style: {
+          container: 'font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; line-height: 1.8; color: #333333; font-size: 15px; background: #ffffff; padding: 24px;',
+          h1: 'font-size: 24px; font-weight: bold; color: #1a1a1a; margin: 30px 0 20px 0; padding-bottom: 10px; border-bottom: 2px solid #1a1a1a; line-height: 1.4;',
+          h2: 'font-size: 18px; font-weight: bold; color: #333333; margin: 24px 0 14px 0; padding-bottom: 8px; border-bottom: 1px solid #e0e0e0; line-height: 1.4;',
+          h3: 'font-size: 16px; font-weight: bold; color: #555555; margin: 20px 0 12px 0; line-height: 1.4;',
+          paragraph: 'margin: 12px 0; line-height: 1.8; color: #333333; font-size: 15px;',
+          listContainer: 'margin: 16px 0; padding: 0; list-style: none;',
+          listItem: 'margin: 8px 0; line-height: 1.8; color: #333333; font-size: 15px; padding-left: 20px; position: relative;',
+          listMarker: 'position: absolute; left: 0; color: #666666; margin-right: 0; font-size: 14px;',
+          spacing: 'height: 12px;'
+        }
+      },
+      'card-border': {
+        id: 'card-border',
+        name: '卡片边框',
+        category: '简约专业',
+        style: {
+          container: 'font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; line-height: 1.75; color: #333333; font-size: 15px; background: #ffffff; padding: 24px;',
+          h1: 'font-size: 22px; font-weight: bold; color: #ffffff; margin: 24px 0 20px 0; padding: 16px 20px; background: #1e3a5f; border-radius: 8px; line-height: 1.4;',
+          h2: 'font-size: 18px; font-weight: bold; color: #1e3a5f; margin: 24px 0 16px 0; padding: 12px 16px; background: #f0f7ff; border-left: 4px solid #1e3a5f; border-radius: 0 6px 6px 0; line-height: 1.4;',
+          h3: 'font-size: 16px; font-weight: bold; color: #334155; margin: 20px 0 12px 0; padding: 10px 14px; background: #f8fafc; border-left: 3px solid #64748b; line-height: 1.4;',
+          paragraph: 'margin: 14px 0; line-height: 1.8; color: #475569; font-size: 15px;',
+          listContainer: 'margin: 20px 0; padding: 16px; background: #f8fafc; border-radius: 8px; border: 1px solid #e2e8f0;',
+          listItem: 'margin: 10px 0; line-height: 1.8; color: #475569; font-size: 15px; display: flex; align-items: flex-start;',
+          listMarker: 'color: #1e3a5f; margin-right: 10px; font-size: 16px; flex-shrink: 0;',
+          spacing: 'height: 14px;'
+        }
+      },
+      'geometric-block': {
+        id: 'geometric-block',
+        name: '几何方块',
+        category: '简约专业',
+        style: {
+          container: 'font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; line-height: 1.75; color: #333333; font-size: 15px; background: #ffffff; padding: 24px;',
+          h1: 'font-size: 22px; font-weight: bold; color: #1e293b; margin: 28px 0 20px 0; padding: 16px 20px 16px 60px; background: #f1f5f9; position: relative; line-height: 1.4; border-radius: 4px;',
+          h2: 'font-size: 18px; font-weight: bold; color: #334155; margin: 24px 0 16px 0; padding: 12px 16px 12px 48px; background: #f8fafc; position: relative; line-height: 1.4; border-radius: 4px;',
+          h3: 'font-size: 16px; font-weight: bold; color: #475569; margin: 20px 0 12px 0; padding: 10px 14px 10px 36px; background: #fafbfc; position: relative; line-height: 1.4; border-radius: 4px;',
+          paragraph: 'margin: 14px 0; line-height: 1.8; color: #475569; font-size: 15px;',
+          listContainer: 'margin: 20px 0; padding: 16px; background: #f8fafc; border-radius: 8px;',
+          listItem: 'margin: 10px 0; line-height: 1.8; color: #475569; font-size: 15px; display: flex; align-items: flex-start;',
+          listMarker: 'color: #3b82f6; margin-right: 10px; font-size: 16px; flex-shrink: 0; font-weight: bold;',
+          spacing: 'height: 14px;'
+        }
+      },
+      'fresh-green': {
+        id: 'fresh-green',
+        name: '清新绿',
+        category: '简约专业',
+        style: {
+          container: 'font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; line-height: 1.75; color: #333333; font-size: 15px; background: #ffffff; padding: 24px;',
+          h1: 'font-size: 22px; font-weight: bold; color: #065f46; margin: 28px 0 20px 0; padding: 14px 20px; background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%); border-left: 5px solid #059669; border-radius: 0 8px 8px 0; line-height: 1.4;',
+          h2: 'font-size: 18px; font-weight: bold; color: #047857; margin: 24px 0 16px 0; padding: 12px 16px; background: #d1fae5; border-left: 4px solid #10b981; border-radius: 0 4px 4px 0; line-height: 1.4;',
+          h3: 'font-size: 16px; font-weight: bold; color: #059669; margin: 20px 0 12px 0; padding: 8px 14px; background: #ecfdf5; border-left: 3px solid #34d399; line-height: 1.4;',
+          paragraph: 'margin: 14px 0; line-height: 1.8; color: #374151; font-size: 15px;',
+          listContainer: 'margin: 20px 0; padding: 16px; background: #ecfdf5; border-radius: 8px;',
+          listItem: 'margin: 10px 0; line-height: 1.8; color: #374151; font-size: 15px; display: flex; align-items: flex-start;',
+          listMarker: 'color: #059669; margin-right: 10px; font-size: 16px; flex-shrink: 0;',
+          spacing: 'height: 14px;'
+        }
+      },
+      'elegant-gray': {
+        id: 'elegant-gray',
+        name: '优雅灰',
+        category: '简约专业',
+        style: {
+          container: 'font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; line-height: 1.8; color: #333333; font-size: 15px; background: #ffffff; padding: 24px;',
+          h1: 'font-size: 24px; font-weight: bold; color: #1f2937; margin: 30px 0 20px 0; padding: 18px 24px; background: linear-gradient(135deg, #f9fafb 0%, #f3f4f6 100%); border-radius: 4px; text-align: center; line-height: 1.4; border-top: 3px solid #6b7280; border-bottom: 1px solid #e5e7eb;',
+          h2: 'font-size: 18px; font-weight: bold; color: #374151; margin: 24px 0 16px 0; padding: 12px 18px; background: #f9fafb; border-left: 4px solid #6b7280; line-height: 1.4;',
+          h3: 'font-size: 16px; font-weight: bold; color: #4b5563; margin: 20px 0 12px 0; padding: 10px 16px; background: #fafafa; border-left: 3px solid #9ca3af; line-height: 1.4;',
+          paragraph: 'margin: 14px 0; line-height: 1.85; color: #374151; font-size: 15px;',
+          listContainer: 'margin: 20px 0; padding: 16px 20px; background: #f9fafb; border-radius: 8px;',
+          listItem: 'margin: 10px 0; line-height: 1.8; color: #374151; font-size: 15px; display: flex; align-items: flex-start;',
+          listMarker: 'color: #6b7280; margin-right: 10px; font-size: 16px; flex-shrink: 0;',
+          spacing: 'height: 14px;'
+        }
+      },
+      // 视觉平衡
+      'fresh': {
+        id: 'fresh',
+        name: '小清新',
+        category: '视觉平衡',
+        style: {
+          container: 'font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; line-height: 1.75; color: #333333; font-size: 15px; background: #fefefe; padding: 24px;',
+          h1: 'font-size: 22px; font-weight: bold; color: #065f46; margin: 28px 0 20px 0; padding: 16px 20px; background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%); border-radius: 12px; text-align: center; line-height: 1.4; box-shadow: 0 4px 12px rgba(5, 150, 105, 0.15);',
+          h2: 'font-size: 18px; font-weight: bold; color: #047857; margin: 24px 0 16px 0; padding: 12px 18px; background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%); border-left: 4px solid #10b981; border-radius: 0 8px 8px 0; line-height: 1.4;',
+          h3: 'font-size: 16px; font-weight: bold; color: #059669; margin: 20px 0 12px 0; padding: 10px 16px; background: #f0fdf4; border-left: 3px solid #34d399; border-radius: 0 4px 4px 0; line-height: 1.4;',
+          paragraph: 'margin: 14px 0; line-height: 1.85; color: #374151; font-size: 15px;',
+          listContainer: 'margin: 20px 0; padding: 16px 20px; background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%); border-radius: 12px;',
+          listItem: 'margin: 10px 0; line-height: 1.8; color: #374151; font-size: 15px; display: flex; align-items: flex-start;',
+          listMarker: 'color: #10b981; margin-right: 10px; font-size: 16px; flex-shrink: 0;',
+          spacing: 'height: 14px;'
+        }
+      },
+      'vibrant-orange': {
+        id: 'vibrant-orange',
+        name: '活力橙',
+        category: '视觉平衡',
+        style: {
+          container: 'font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; line-height: 1.75; color: #333333; font-size: 15px; background: #ffffff; padding: 24px;',
+          h1: 'font-size: 22px; font-weight: bold; color: #ffffff; margin: 28px 0 20px 0; padding: 16px 24px; background: linear-gradient(135deg, #ea580c 0%, #dc2626 100%); border-radius: 12px; text-align: center; line-height: 1.4; box-shadow: 0 4px 12px rgba(234, 88, 12, 0.3);',
+          h2: 'font-size: 18px; font-weight: bold; color: #9a3412; margin: 24px 0 16px 0; padding: 12px 18px; background: #fff7ed; border-left: 4px solid #ea580c; border-radius: 0 6px 6px 0; line-height: 1.4;',
+          h3: 'font-size: 16px; font-weight: bold; color: #c2410c; margin: 20px 0 12px 0; padding: 10px 16px; background: #fffbf5; border-left: 3px solid #f97316; border-radius: 0 4px 4px 0; line-height: 1.4;',
+          paragraph: 'margin: 14px 0; line-height: 1.85; color: #44403c; font-size: 15px;',
+          listContainer: 'margin: 20px 0; padding: 16px 20px; background: #fff7ed; border-radius: 10px;',
+          listItem: 'margin: 10px 0; line-height: 1.8; color: #44403c; font-size: 15px; display: flex; align-items: flex-start;',
+          listMarker: 'color: #ea580c; margin-right: 10px; font-size: 16px; flex-shrink: 0; font-weight: bold;',
+          spacing: 'height: 14px;'
+        }
+      },
+      'creative-purple': {
+        id: 'creative-purple',
+        name: '创意紫',
+        category: '视觉平衡',
+        style: {
+          container: 'font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; line-height: 1.75; color: #333333; font-size: 15px; background: #ffffff; padding: 24px;',
+          h1: 'font-size: 22px; font-weight: bold; color: #7c3aed; margin: 28px 0 20px 0; padding: 16px 24px; background: linear-gradient(135deg, #f5f3ff 0%, #ede9fe 100%); border: 2px solid #8b5cf6; border-radius: 12px; text-align: center; line-height: 1.4;',
+          h2: 'font-size: 18px; font-weight: bold; color: #6d28d9; margin: 24px 0 16px 0; padding: 12px 18px; background: #f5f3ff; border-left: 4px solid #8b5cf6; border-radius: 0 6px 6px 0; line-height: 1.4;',
+          h3: 'font-size: 16px; font-weight: bold; color: #7c3aed; margin: 20px 0 12px 0; padding: 10px 16px; background: #faf5ff; border-left: 3px solid #a78bfa; border-radius: 0 4px 4px 0; line-height: 1.4;',
+          paragraph: 'margin: 14px 0; line-height: 1.85; color: #44403c; font-size: 15px;',
+          listContainer: 'margin: 20px 0; padding: 16px 20px; background: #f5f3ff; border-radius: 10px; border: 1px solid #e9d5ff;',
+          listItem: 'margin: 10px 0; line-height: 1.8; color: #44403c; font-size: 15px; display: flex; align-items: flex-start;',
+          listMarker: 'color: #7c3aed; margin-right: 10px; font-size: 16px; flex-shrink: 0;',
+          spacing: 'height: 14px;'
+        }
+      },
+      'gradient-blue': {
+        id: 'gradient-blue',
+        name: '渐变蓝',
+        category: '视觉平衡',
+        style: {
+          container: 'font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; line-height: 1.75; color: #333333; font-size: 15px; background: #ffffff; padding: 24px;',
+          h1: 'font-size: 22px; font-weight: bold; color: #ffffff; margin: 28px 0 20px 0; padding: 18px 24px; background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%); border-radius: 12px; text-align: center; line-height: 1.4; box-shadow: 0 4px 16px rgba(59, 130, 246, 0.35);',
+          h2: 'font-size: 18px; font-weight: bold; color: #ffffff; margin: 24px 0 16px 0; padding: 14px 20px; background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%); border-radius: 8px; text-align: center; line-height: 1.4;',
+          h3: 'font-size: 16px; font-weight: bold; color: #6366f1; margin: 20px 0 12px 0; padding: 10px 16px; background: linear-gradient(135deg, #eef2ff 0%, #ede9fe 100%); border-left: 3px solid #8b5cf6; border-radius: 0 4px 4px 0; line-height: 1.4;',
+          paragraph: 'margin: 14px 0; line-height: 1.85; color: #374151; font-size: 15px;',
+          listContainer: 'margin: 20px 0; padding: 16px 20px; background: linear-gradient(135deg, #eef2ff 0%, #f5f3ff 100%); border-radius: 10px;',
+          listItem: 'margin: 10px 0; line-height: 1.8; color: #374151; font-size: 15px; display: flex; align-items: flex-start;',
+          listMarker: 'color: #6366f1; margin-right: 10px; font-size: 16px; flex-shrink: 0; font-weight: bold;',
+          spacing: 'height: 14px;'
+        }
+      },
+      'sky-blue': {
+        id: 'sky-blue',
+        name: '天空蓝',
+        category: '视觉平衡',
+        style: {
+          container: 'font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; line-height: 1.75; color: #333333; font-size: 15px; background: #ffffff; padding: 24px;',
+          h1: 'font-size: 22px; font-weight: bold; color: #0c4a6e; margin: 28px 0 20px 0; padding: 16px 24px; background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%); border-radius: 16px; text-align: center; line-height: 1.4; box-shadow: 0 4px 12px rgba(14, 165, 233, 0.2);',
+          h2: 'font-size: 18px; font-weight: bold; color: #0369a1; margin: 24px 0 16px 0; padding: 12px 18px; background: #e0f2fe; border-left: 4px solid #0ea5e9; border-radius: 0 8px 8px 0; line-height: 1.4;',
+          h3: 'font-size: 16px; font-weight: bold; color: #0284c7; margin: 20px 0 12px 0; padding: 10px 16px; background: #f0f9ff; border-left: 3px solid #38bdf8; border-radius: 0 4px 4px 0; line-height: 1.4;',
+          paragraph: 'margin: 14px 0; line-height: 1.85; color: #334155; font-size: 15px;',
+          listContainer: 'margin: 20px 0; padding: 16px 20px; background: #f0f9ff; border-radius: 12px;',
+          listItem: 'margin: 10px 0; line-height: 1.8; color: #334155; font-size: 15px; display: flex; align-items: flex-start;',
+          listMarker: 'color: #0ea5e9; margin-right: 10px; font-size: 16px; flex-shrink: 0;',
+          spacing: 'height: 14px;'
+        }
+      },
+      // 丰富装饰
+      'emoji-festival': {
+        id: 'emoji-festival',
+        name: 'emoji嘉年华',
+        category: '丰富装饰',
+        style: {
+          container: 'font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; line-height: 1.75; color: #333333; font-size: 15px; background: #ffffff; padding: 24px;',
+          h1: 'font-size: 22px; font-weight: bold; color: #1e293b; margin: 28px 0 20px 0; padding: 16px 20px; background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); border-radius: 16px; text-align: center; line-height: 1.4; box-shadow: 0 4px 12px rgba(251, 191, 36, 0.25);',
+          h2: 'font-size: 18px; font-weight: bold; color: #92400e; margin: 24px 0 16px 0; padding: 12px 18px; background: #fef3c7; border-radius: 10px; text-align: center; line-height: 1.4;',
+          h3: 'font-size: 16px; font-weight: bold; color: #a16207; margin: 20px 0 12px 0; padding: 10px 16px; background: #fffbeb; border-radius: 8px; border-left: 4px solid #f59e0b; line-height: 1.4;',
+          paragraph: 'margin: 14px 0; line-height: 1.85; color: #44403c; font-size: 15px;',
+          listContainer: 'margin: 20px 0; padding: 16px 20px; background: #fffbeb; border-radius: 10px; border: 2px dashed #f59e0b;',
+          listItem: 'margin: 10px 0; line-height: 1.8; color: #44403c; font-size: 15px; display: flex; align-items: flex-start;',
+          listMarker: 'color: #f59e0b; margin-right: 10px; font-size: 16px; flex-shrink: 0;',
+          spacing: 'height: 14px;'
+        }
+      },
+      'dark-tech': {
+        id: 'dark-tech',
+        name: '深色科技',
+        category: '丰富装饰',
+        style: {
+          container: 'font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; line-height: 1.75; color: #e0e7ff; font-size: 15px; background: #0f172a; padding: 24px;',
+          h1: 'font-size: 22px; font-weight: bold; color: #ffffff; margin: 28px 0 20px 0; padding: 16px 24px; background: linear-gradient(135deg, #1e3a5f 0%, #0f172a 100%); border: 1px solid #3b82f6; border-radius: 8px; text-align: center; line-height: 1.4; box-shadow: 0 0 20px rgba(59, 130, 246, 0.3), inset 0 1px 0 rgba(255,255,255,0.1);',
+          h2: 'font-size: 18px; font-weight: bold; color: #60a5fa; margin: 24px 0 16px 0; padding: 12px 18px; background: rgba(59, 130, 246, 0.1); border-left: 4px solid #3b82f6; border-radius: 0 6px 6px 0; line-height: 1.4;',
+          h3: 'font-size: 16px; font-weight: bold; color: #93c5fd; margin: 20px 0 12px 0; padding: 10px 16px; background: rgba(99, 102, 241, 0.1); border-left: 3px solid #6366f1; border-radius: 0 4px 4px 0; line-height: 1.4;',
+          paragraph: 'margin: 14px 0; line-height: 1.85; color: #cbd5e1; font-size: 15px;',
+          listContainer: 'margin: 20px 0; padding: 16px 20px; background: rgba(59, 130, 246, 0.05); border-radius: 8px; border: 1px solid rgba(59, 130, 246, 0.2);',
+          listItem: 'margin: 10px 0; line-height: 1.8; color: #cbd5e1; font-size: 15px; display: flex; align-items: flex-start;',
+          listMarker: 'color: #3b82f6; margin-right: 10px; font-size: 16px; flex-shrink: 0;',
+          spacing: 'height: 14px;'
+        }
+      },
+      'neon-cyber': {
+        id: 'neon-cyber',
+        name: '霓虹赛博',
+        category: '丰富装饰',
+        style: {
+          container: 'font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; line-height: 1.75; color: #f0f9ff; font-size: 15px; background: #030712; padding: 24px;',
+          h1: 'font-size: 22px; font-weight: bold; color: #22d3ee; margin: 28px 0 20px 0; padding: 16px 24px; background: rgba(34, 211, 238, 0.1); border: 1px solid #22d3ee; border-radius: 4px; text-align: center; line-height: 1.4; text-shadow: 0 0 10px rgba(34, 211, 238, 0.5);',
+          h2: 'font-size: 18px; font-weight: bold; color: #a855f7; margin: 24px 0 16px 0; padding: 12px 18px; background: rgba(168, 85, 247, 0.1); border-left: 4px solid #a855f7; border-radius: 0 4px 4px 0; line-height: 1.4; text-shadow: 0 0 8px rgba(168, 85, 247, 0.5);',
+          h3: 'font-size: 16px; font-weight: bold; color: #f472b6; margin: 20px 0 12px 0; padding: 10px 16px; background: rgba(244, 114, 182, 0.1); border-left: 3px solid #f472b6; border-radius: 0 4px 4px 0; line-height: 1.4;',
+          paragraph: 'margin: 14px 0; line-height: 1.85; color: #e0e7ff; font-size: 15px;',
+          listContainer: 'margin: 20px 0; padding: 16px 20px; background: rgba(34, 211, 238, 0.05); border-radius: 4px;',
+          listItem: 'margin: 10px 0; line-height: 1.8; color: #e0e7ff; font-size: 15px; display: flex; align-items: flex-start;',
+          listMarker: 'color: #22d3ee; margin-right: 10px; font-size: 16px; flex-shrink: 0;',
+          spacing: 'height: 14px;'
+        }
+      },
+      'royal-red': {
+        id: 'royal-red',
+        name: '帝王金红',
+        category: '丰富装饰',
+        style: {
+          container: 'font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; line-height: 1.75; color: #333333; font-size: 15px; background: linear-gradient(135deg, #1f2937 0%, #111827 100%); padding: 24px;',
+          h1: 'font-size: 22px; font-weight: bold; color: #fef3c7; margin: 28px 0 20px 0; padding: 16px 24px; background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%); border-radius: 4px; text-align: center; line-height: 1.4; box-shadow: 0 4px 16px rgba(220, 38, 38, 0.4); text-shadow: 0 2px 4px rgba(0,0,0,0.3);',
+          h2: 'font-size: 18px; font-weight: bold; color: #fef3c7; margin: 24px 0 16px 0; padding: 12px 18px; background: linear-gradient(135deg, #991b1b 0%, #7f1d1d 100%); border-radius: 4px; text-align: center; line-height: 1.4;',
+          h3: 'font-size: 16px; font-weight: bold; color: #fcd34d; margin: 20px 0 12px 0; padding: 10px 16px; background: rgba(252, 211, 77, 0.1); border-left: 3px solid #f59e0b; border-radius: 0 4px 4px 0; line-height: 1.4;',
+          paragraph: 'margin: 14px 0; line-height: 1.85; color: #d1d5db; font-size: 15px;',
+          listContainer: 'margin: 20px 0; padding: 16px 20px; background: rgba(220, 38, 38, 0.1); border-radius: 8px; border: 1px solid rgba(245, 158, 11, 0.3);',
+          listItem: 'margin: 10px 0; line-height: 1.8; color: #d1d5db; font-size: 15px; display: flex; align-items: flex-start;',
+          listMarker: 'color: #f59e0b; margin-right: 10px; font-size: 16px; flex-shrink: 0;',
+          spacing: 'height: 14px;'
+        }
+      },
+      'china-warm': {
+        id: 'china-warm',
+        name: '国潮暖色',
+        category: '丰富装饰',
+        style: {
+          container: 'font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; line-height: 1.75; color: #333333; font-size: 15px; background: linear-gradient(135deg, #fff7ed 0%, #fef3c7 100%); padding: 24px;',
+          h1: 'font-size: 22px; font-weight: bold; color: #92400e; margin: 28px 0 20px 0; padding: 16px 24px; background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); border: 2px solid #f59e0b; border-radius: 4px; text-align: center; line-height: 1.4; box-shadow: 0 4px 12px rgba(245, 158, 11, 0.2);',
+          h2: 'font-size: 18px; font-weight: bold; color: #b45309; margin: 24px 0 16px 0; padding: 12px 18px; background: #fef3c7; border-left: 4px solid #f59e0b; border-radius: 0 6px 6px 0; line-height: 1.4;',
+          h3: 'font-size: 16px; font-weight: bold; color: #d97706; margin: 20px 0 12px 0; padding: 10px 16px; background: #fffbeb; border-left: 3px solid #fbbf24; border-radius: 0 4px 4px 0; line-height: 1.4;',
+          paragraph: 'margin: 14px 0; line-height: 1.85; color: #44403c; font-size: 15px;',
+          listContainer: 'margin: 20px 0; padding: 16px 20px; background: rgba(254, 243, 199, 0.5); border-radius: 8px; border: 1px dashed #f59e0b;',
+          listItem: 'margin: 10px 0; line-height: 1.8; color: #44403c; font-size: 15px; display: flex; align-items: flex-start;',
+          listMarker: 'color: #f59e0b; margin-right: 10px; font-size: 16px; flex-shrink: 0; font-weight: bold;',
+          spacing: 'height: 14px;'
+        }
+      },
+      'rose-pink': {
+        id: 'rose-pink',
+        name: '玫瑰粉',
+        category: '丰富装饰',
+        style: {
+          container: 'font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; line-height: 1.75; color: #333333; font-size: 15px; background: #fdf6f9; padding: 24px;',
+          h1: 'font-size: 22px; font-weight: bold; color: #831843; margin: 28px 0 20px 0; padding: 16px 24px; background: linear-gradient(135deg, #fce7f3 0%, #fbcfe8 100%); border-radius: 20px 20px 20px 4px; text-align: center; line-height: 1.4; box-shadow: 0 4px 12px rgba(236, 72, 153, 0.2);',
+          h2: 'font-size: 18px; font-weight: bold; color: #9d174d; margin: 24px 0 16px 0; padding: 12px 18px; background: #fce7f3; border-radius: 16px 16px 16px 4px; line-height: 1.4;',
+          h3: 'font-size: 16px; font-weight: bold; color: #be185d; margin: 20px 0 12px 0; padding: 10px 16px; background: #fdf2f8; border-radius: 12px 12px 12px 4px; border-left: 3px solid #ec4899; line-height: 1.4;',
+          paragraph: 'margin: 14px 0; line-height: 1.85; color: #44403c; font-size: 15px;',
+          listContainer: 'margin: 20px 0; padding: 16px 20px; background: #fce7f3; border-radius: 16px;',
+          listItem: 'margin: 10px 0; line-height: 1.8; color: #44403c; font-size: 15px; display: flex; align-items: flex-start;',
+          listMarker: 'color: #ec4899; margin-right: 10px; font-size: 16px; flex-shrink: 0;',
+          spacing: 'height: 14px;'
+        }
+      },
+      'mint-fresh': {
+        id: 'mint-fresh',
+        name: '薄荷清新',
+        category: '丰富装饰',
+        style: {
+          container: 'font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; line-height: 1.75; color: #333333; font-size: 15px; background: #f0fdf4; padding: 24px;',
+          h1: 'font-size: 22px; font-weight: bold; color: #064e3b; margin: 28px 0 20px 0; padding: 16px 24px; background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%); border-radius: 16px; text-align: center; line-height: 1.4; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2);',
+          h2: 'font-size: 18px; font-weight: bold; color: #047857; margin: 24px 0 16px 0; padding: 12px 18px; background: #d1fae5; border-left: 4px solid #10b981; border-radius: 0 12px 12px 0; line-height: 1.4;',
+          h3: 'font-size: 16px; font-weight: bold; color: #059669; margin: 20px 0 12px 0; padding: 10px 16px; background: #ecfdf5; border-left: 3px solid #34d399; border-radius: 0 8px 8px 0; line-height: 1.4;',
+          paragraph: 'margin: 14px 0; line-height: 1.85; color: #374151; font-size: 15px;',
+          listContainer: 'margin: 20px 0; padding: 16px 20px; background: #d1fae5; border-radius: 12px;',
+          listItem: 'margin: 10px 0; line-height: 1.8; color: #374151; font-size: 15px; display: flex; align-items: flex-start;',
+          listMarker: 'color: #10b981; margin-right: 10px; font-size: 16px; flex-shrink: 0;',
+          spacing: 'height: 14px;'
+        }
+      },
+      // 更多简约专业
+      'noble-gold': {
+        id: 'noble-gold',
+        name: '高贵金',
+        category: '简约专业',
+        style: {
+          container: 'font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; line-height: 1.8; color: #333333; font-size: 15px; background: #ffffff; padding: 24px;',
+          h1: 'font-size: 22px; font-weight: bold; color: #ffffff; margin: 28px 0 20px 0; padding: 16px 24px; background: linear-gradient(135deg, #92400e 0%, #b45309 100%); border-radius: 4px; text-align: center; line-height: 1.4; box-shadow: 0 4px 12px rgba(180, 83, 9, 0.3);',
+          h2: 'font-size: 18px; font-weight: bold; color: #78350f; margin: 24px 0 16px 0; padding: 12px 18px; background: #fef3c7; border-left: 4px solid #f59e0b; border-radius: 0 6px 6px 0; line-height: 1.4;',
+          h3: 'font-size: 16px; font-weight: bold; color: #92400e; margin: 20px 0 12px 0; padding: 10px 16px; background: #fffbeb; border-left: 3px solid #fbbf24; border-radius: 0 4px 4px 0; line-height: 1.4;',
+          paragraph: 'margin: 14px 0; line-height: 1.85; color: #44403c; font-size: 15px;',
+          listContainer: 'margin: 20px 0; padding: 16px 20px; background: #fef3c7; border-radius: 8px;',
+          listItem: 'margin: 10px 0; line-height: 1.8; color: #44403c; font-size: 15px; display: flex; align-items: flex-start;',
+          listMarker: 'color: #b45309; margin-right: 10px; font-size: 16px; flex-shrink: 0;',
+          spacing: 'height: 14px;'
+        }
+      },
+      'pure-white': {
+        id: 'pure-white',
+        name: '纯白极简',
+        category: '简约专业',
+        style: {
+          container: 'font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; line-height: 2; color: #333333; font-size: 16px; background: #ffffff; padding: 32px;',
+          h1: 'font-size: 26px; font-weight: bold; color: #000000; margin: 32px 0 24px 0; padding: 0 0 16px 0; border-bottom: 2px solid #000; line-height: 1.4;',
+          h2: 'font-size: 20px; font-weight: bold; color: #333333; margin: 28px 0 16px 0; padding-bottom: 8px; border-bottom: 1px solid #ddd; line-height: 1.4;',
+          h3: 'font-size: 17px; font-weight: bold; color: #555555; margin: 24px 0 12px 0; line-height: 1.4;',
+          paragraph: 'margin: 16px 0; line-height: 2; color: #333333; font-size: 16px;',
+          listContainer: 'margin: 20px 0; padding: 0;',
+          listItem: 'margin: 12px 0; line-height: 2; color: #333333; font-size: 16px; padding-left: 24px; position: relative;',
+          listMarker: 'position: absolute; left: 0; color: #999; font-size: 14px;',
+          spacing: 'height: 16px;'
+        }
+      },
+      'steel-blue': {
+        id: 'steel-blue',
+        name: '钢铁蓝',
+        category: '简约专业',
+        style: {
+          container: 'font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; line-height: 1.8; color: #333333; font-size: 15px; background: #ffffff; padding: 24px;',
+          h1: 'font-size: 22px; font-weight: bold; color: #ffffff; margin: 28px 0 20px 0; padding: 16px 24px; background: linear-gradient(135deg, #334155 0%, #475569 100%); border-radius: 4px; text-align: center; line-height: 1.4; box-shadow: 0 4px 12px rgba(71, 85, 105, 0.3);',
+          h2: 'font-size: 18px; font-weight: bold; color: #334155; margin: 24px 0 16px 0; padding: 12px 18px; background: #f1f5f9; border-left: 4px solid #64748b; border-radius: 0 6px 6px 0; line-height: 1.4;',
+          h3: 'font-size: 16px; font-weight: bold; color: #475569; margin: 20px 0 12px 0; padding: 10px 16px; background: #f8fafc; border-left: 3px solid #94a3b8; border-radius: 0 4px 4px 0; line-height: 1.4;',
+          paragraph: 'margin: 14px 0; line-height: 1.85; color: #44403c; font-size: 15px;',
+          listContainer: 'margin: 20px 0; padding: 16px 20px; background: #f1f5f9; border-radius: 8px;',
+          listItem: 'margin: 10px 0; line-height: 1.8; color: #44403c; font-size: 15px; display: flex; align-items: flex-start;',
+          listMarker: 'color: #475569; margin-right: 10px; font-size: 16px; flex-shrink: 0;',
+          spacing: 'height: 14px;'
+        }
+      },
+      'moss-green': {
+        id: 'moss-green',
+        name: '苔藓绿',
+        category: '简约专业',
+        style: {
+          container: 'font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; line-height: 1.8; color: #333333; font-size: 15px; background: #ffffff; padding: 24px;',
+          h1: 'font-size: 22px; font-weight: bold; color: #ffffff; margin: 28px 0 20px 0; padding: 16px 24px; background: linear-gradient(135deg, #3f6212 0%, #4d7c0f 100%); border-radius: 4px; text-align: center; line-height: 1.4; box-shadow: 0 4px 12px rgba(77, 124, 15, 0.3);',
+          h2: 'font-size: 18px; font-weight: bold; color: #3f6212; margin: 24px 0 16px 0; padding: 12px 18px; background: #ecfccb; border-left: 4px solid #65a30d; border-radius: 0 6px 6px 0; line-height: 1.4;',
+          h3: 'font-size: 16px; font-weight: bold; color: #4d7c0f; margin: 20px 0 12px 0; padding: 10px 16px; background: #f7fee7; border-left: 3px solid #84cc16; border-radius: 0 4px 4px 0; line-height: 1.4;',
+          paragraph: 'margin: 14px 0; line-height: 1.85; color: #44403c; font-size: 15px;',
+          listContainer: 'margin: 20px 0; padding: 16px 20px; background: #ecfccb; border-radius: 8px;',
+          listItem: 'margin: 10px 0; line-height: 1.8; color: #44403c; font-size: 15px; display: flex; align-items: flex-start;',
+          listMarker: 'color: #4d7c0f; margin-right: 10px; font-size: 16px; flex-shrink: 0;',
+          spacing: 'height: 14px;'
+        }
+      },
+      'brick-red': {
+        id: 'brick-red',
+        name: '砖红',
+        category: '简约专业',
+        style: {
+          container: 'font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; line-height: 1.8; color: #333333; font-size: 15px; background: #ffffff; padding: 24px;',
+          h1: 'font-size: 22px; font-weight: bold; color: #ffffff; margin: 28px 0 20px 0; padding: 16px 24px; background: linear-gradient(135deg, #7f1d1d 0%, #991b1b 100%); border-radius: 4px; text-align: center; line-height: 1.4; box-shadow: 0 4px 12px rgba(153, 27, 27, 0.3);',
+          h2: 'font-size: 18px; font-weight: bold; color: #7f1d1d; margin: 24px 0 16px 0; padding: 12px 18px; background: #fee2e2; border-left: 4px solid #dc2626; border-radius: 0 6px 6px 0; line-height: 1.4;',
+          h3: 'font-size: 16px; font-weight: bold; color: #991b1b; margin: 20px 0 12px 0; padding: 10px 16px; background: #fef2f2; border-left: 3px solid #ef4444; border-radius: 0 4px 4px 0; line-height: 1.4;',
+          paragraph: 'margin: 14px 0; line-height: 1.85; color: #44403c; font-size: 15px;',
+          listContainer: 'margin: 20px 0; padding: 16px 20px; background: #fee2e2; border-radius: 8px;',
+          listItem: 'margin: 10px 0; line-height: 1.8; color: #44403c; font-size: 15px; display: flex; align-items: flex-start;',
+          listMarker: 'color: #991b1b; margin-right: 10px; font-size: 16px; flex-shrink: 0;',
+          spacing: 'height: 14px;'
+        }
+      },
+      'smog-purple': {
+        id: 'smog-purple',
+        name: '雾霾紫',
+        category: '简约专业',
+        style: {
+          container: 'font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; line-height: 1.8; color: #333333; font-size: 15px; background: #ffffff; padding: 24px;',
+          h1: 'font-size: 22px; font-weight: bold; color: #ffffff; margin: 28px 0 20px 0; padding: 16px 24px; background: linear-gradient(135deg, #581c87 0%, #7c3aed 100%); border-radius: 4px; text-align: center; line-height: 1.4; box-shadow: 0 4px 12px rgba(124, 58, 237, 0.3);',
+          h2: 'font-size: 18px; font-weight: bold; color: #581c87; margin: 24px 0 16px 0; padding: 12px 18px; background: #f5f3ff; border-left: 4px solid #8b5cf6; border-radius: 0 6px 6px 0; line-height: 1.4;',
+          h3: 'font-size: 16px; font-weight: bold; color: #6d28d9; margin: 20px 0 12px 0; padding: 10px 16px; background: #faf5ff; border-left: 3px solid #a78bfa; border-radius: 0 4px 4px 0; line-height: 1.4;',
+          paragraph: 'margin: 14px 0; line-height: 1.85; color: #44403c; font-size: 15px;',
+          listContainer: 'margin: 20px 0; padding: 16px 20px; background: #f5f3ff; border-radius: 8px;',
+          listItem: 'margin: 10px 0; line-height: 1.8; color: #44403c; font-size: 15px; display: flex; align-items: flex-start;',
+          listMarker: 'color: #6d28d9; margin-right: 10px; font-size: 16px; flex-shrink: 0;',
+          spacing: 'height: 14px;'
+        }
+      },
+      'celadon': {
+        id: 'celadon',
+        name: '青瓷',
+        category: '简约专业',
+        style: {
+          container: 'font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; line-height: 1.8; color: #333333; font-size: 15px; background: #ffffff; padding: 24px;',
+          h1: 'font-size: 22px; font-weight: bold; color: #ffffff; margin: 28px 0 20px 0; padding: 16px 24px; background: linear-gradient(135deg, #0f766e 0%, #14b8a6 100%); border-radius: 4px; text-align: center; line-height: 1.4; box-shadow: 0 4px 12px rgba(20, 184, 166, 0.3);',
+          h2: 'font-size: 18px; font-weight: bold; color: #0f766e; margin: 24px 0 16px 0; padding: 12px 18px; background: #ccfbf1; border-left: 4px solid #2dd4bf; border-radius: 0 6px 6px 0; line-height: 1.4;',
+          h3: 'font-size: 16px; font-weight: bold; color: #0d9488; margin: 20px 0 12px 0; padding: 10px 16px; background: #f0fdfa; border-left: 3px solid #5eead4; border-radius: 0 4px 4px 0; line-height: 1.4;',
+          paragraph: 'margin: 14px 0; line-height: 1.85; color: #44403c; font-size: 15px;',
+          listContainer: 'margin: 20px 0; padding: 16px 20px; background: #ccfbf1; border-radius: 8px;',
+          listItem: 'margin: 10px 0; line-height: 1.8; color: #44403c; font-size: 15px; display: flex; align-items: flex-start;',
+          listMarker: 'color: #0d9488; margin-right: 10px; font-size: 16px; flex-shrink: 0;',
+          spacing: 'height: 14px;'
+        }
+      },
+      // 更多视觉平衡
+      'sunset-orange': {
+        id: 'sunset-orange',
+        name: '落日橙',
+        category: '视觉平衡',
+        style: {
+          container: 'font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; line-height: 1.75; color: #333333; font-size: 15px; background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%); padding: 24px;',
+          h1: 'font-size: 22px; font-weight: bold; color: #7c2d12; margin: 28px 0 20px 0; padding: 16px 24px; background: linear-gradient(135deg, #fb923c 0%, #f97316 100%); border-radius: 16px; text-align: center; line-height: 1.4; box-shadow: 0 4px 16px rgba(249, 115, 22, 0.35);',
+          h2: 'font-size: 18px; font-weight: bold; color: #9a3412; margin: 24px 0 16px 0; padding: 12px 18px; background: #ffedd5; border-left: 5px solid #fb923c; border-radius: 0 8px 8px 0; line-height: 1.4;',
+          h3: 'font-size: 16px; font-weight: bold; color: #c2410c; margin: 20px 0 12px 0; padding: 10px 16px; background: #fff7ed; border-left: 3px solid #fdba74; border-radius: 0 6px 6px 0; line-height: 1.4;',
+          paragraph: 'margin: 14px 0; line-height: 1.85; color: #44403c; font-size: 15px;',
+          listContainer: 'margin: 20px 0; padding: 16px 20px; background: #ffedd5; border-radius: 12px;',
+          listItem: 'margin: 10px 0; line-height: 1.8; color: #44403c; font-size: 15px; display: flex; align-items: flex-start;',
+          listMarker: 'color: #f97316; margin-right: 10px; font-size: 16px; flex-shrink: 0; font-weight: bold;',
+          spacing: 'height: 14px;'
+        }
+      },
+      'ocean-blue': {
+        id: 'ocean-blue',
+        name: '海洋蓝',
+        category: '视觉平衡',
+        style: {
+          container: 'font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; line-height: 1.75; color: #333333; font-size: 15px; background: linear-gradient(180deg, #f0f9ff 0%, #e0f2fe 100%); padding: 24px;',
+          h1: 'font-size: 22px; font-weight: bold; color: #ffffff; margin: 28px 0 20px 0; padding: 16px 24px; background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); border-radius: 16px; text-align: center; line-height: 1.4; box-shadow: 0 4px 16px rgba(3, 105, 161, 0.35);',
+          h2: 'font-size: 18px; font-weight: bold; color: #0c4a6e; margin: 24px 0 16px 0; padding: 12px 18px; background: #bae6fd; border-left: 5px solid #0ea5e9; border-radius: 0 8px 8px 0; line-height: 1.4;',
+          h3: 'font-size: 16px; font-weight: bold; color: #0284c7; margin: 20px 0 12px 0; padding: 10px 16px; background: #e0f2fe; border-left: 3px solid #7dd3fc; border-radius: 0 6px 6px 0; line-height: 1.4;',
+          paragraph: 'margin: 14px 0; line-height: 1.85; color: #334155; font-size: 15px;',
+          listContainer: 'margin: 20px 0; padding: 16px 20px; background: #bae6fd; border-radius: 12px;',
+          listItem: 'margin: 10px 0; line-height: 1.8; color: #334155; font-size: 15px; display: flex; align-items: flex-start;',
+          listMarker: 'color: #0284c7; margin-right: 10px; font-size: 16px; flex-shrink: 0;',
+          spacing: 'height: 14px;'
+        }
+      },
+      'lavender': {
+        id: 'lavender',
+        name: '薰衣草紫',
+        category: '视觉平衡',
+        style: {
+          container: 'font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; line-height: 1.75; color: #333333; font-size: 15px; background: linear-gradient(180deg, #faf5ff 0%, #f3e8ff 100%); padding: 24px;',
+          h1: 'font-size: 22px; font-weight: bold; color: #ffffff; margin: 28px 0 20px 0; padding: 16px 24px; background: linear-gradient(135deg, #9333ea 0%, #7c3aed 100%); border-radius: 16px; text-align: center; line-height: 1.4; box-shadow: 0 4px 16px rgba(147, 51, 234, 0.35);',
+          h2: 'font-size: 18px; font-weight: bold; color: #6b21a8; margin: 24px 0 16px 0; padding: 12px 18px; background: #e9d5ff; border-left: 5px solid #a855f7; border-radius: 0 8px 8px 0; line-height: 1.4;',
+          h3: 'font-size: 16px; font-weight: bold; color: #7c3aed; margin: 20px 0 12px 0; padding: 10px 16px; background: #f3e8ff; border-left: 3px solid #c084fc; border-radius: 0 6px 6px 0; line-height: 1.4;',
+          paragraph: 'margin: 14px 0; line-height: 1.85; color: #44403c; font-size: 15px;',
+          listContainer: 'margin: 20px 0; padding: 16px 20px; background: #e9d5ff; border-radius: 12px;',
+          listItem: 'margin: 10px 0; line-height: 1.8; color: #44403c; font-size: 15px; display: flex; align-items: flex-start;',
+          listMarker: 'color: #9333ea; margin-right: 10px; font-size: 16px; flex-shrink: 0;',
+          spacing: 'height: 14px;'
+        }
+      },
+      // 更多丰富装饰
+      'retro-vintage': {
+        id: 'retro-vintage',
+        name: '复古报刊',
+        category: '丰富装饰',
+        style: {
+          container: 'font-family: Georgia, "Times New Roman", serif; line-height: 1.8; color: #3d3d3d; font-size: 15px; background: #f5f0e6; padding: 24px; border: 1px solid #d4c5a9;',
+          h1: 'font-size: 26px; font-weight: bold; color: #1a1a1a; margin: 30px 0 20px 0; padding: 12px 20px; background: #ffffff; border-top: 3px double #1a1a1a; border-bottom: 1px solid #1a1a1a; text-align: center; line-height: 1.4; font-family: "Times New Roman", serif;',
+          h2: 'font-size: 19px; font-weight: bold; color: #333333; margin: 24px 0 16px 0; padding: 10px 16px; background: #ffffff; border-left: 4px solid #8b4513; line-height: 1.4; font-family: "Times New Roman", serif;',
+          h3: 'font-size: 16px; font-weight: bold; color: #555555; margin: 20px 0 12px 0; padding: 8px 14px; background: #fafaf5; border-left: 2px solid #a0522d; line-height: 1.4;',
+          paragraph: 'margin: 14px 0; line-height: 1.9; color: #3d3d3d; font-size: 15px; text-indent: 2em;',
+          listContainer: 'margin: 20px 0; padding: 16px 20px; background: #ffffff; border: 1px dashed #c4b896;',
+          listItem: 'margin: 10px 0; line-height: 1.8; color: #3d3d3d; font-size: 15px; display: flex; align-items: flex-start;',
+          listMarker: 'color: #8b4513; margin-right: 10px; font-size: 16px; flex-shrink: 0;',
+          spacing: 'height: 14px;'
+        }
+      },
+      'paper-cut': {
+        id: 'paper-cut',
+        name: '剪纸风',
+        category: '丰富装饰',
+        style: {
+          container: 'font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; line-height: 1.75; color: #333333; font-size: 15px; background: #fff5f5; padding: 24px;',
+          h1: 'font-size: 22px; font-weight: bold; color: #be123c; margin: 28px 0 20px 0; padding: 16px 24px; background: #ffffff; border-radius: 0; clip-path: polygon(0 0, 100% 0, 100% 85%, 95% 100%, 0 100%); box-shadow: 0 4px 12px rgba(190, 18, 60, 0.15); line-height: 1.4;',
+          h2: 'font-size: 18px; font-weight: bold; color: #9f1239; margin: 24px 0 16px 0; padding: 12px 18px; background: #ffe4e6; border-left: 4px solid #e11d48; border-radius: 0 8px 8px 0; line-height: 1.4;',
+          h3: 'font-size: 16px; font-weight: bold; color: #be123c; margin: 20px 0 12px 0; padding: 10px 16px; background: #fff1f2; border-left: 3px solid #fb7185; border-radius: 0 4px 4px 0; line-height: 1.4;',
+          paragraph: 'margin: 14px 0; line-height: 1.85; color: #44403c; font-size: 15px;',
+          listContainer: 'margin: 20px 0; padding: 16px 20px; background: #ffe4e6; border-radius: 8px;',
+          listItem: 'margin: 10px 0; line-height: 1.8; color: #44403c; font-size: 15px; display: flex; align-items: flex-start;',
+          listMarker: 'color: #e11d48; margin-right: 10px; font-size: 16px; flex-shrink: 0;',
+          spacing: 'height: 14px;'
+        }
+      },
+      'gradient-pink': {
+        id: 'gradient-pink',
+        name: '渐变粉',
+        category: '丰富装饰',
+        style: {
+          container: 'font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; line-height: 1.75; color: #333333; font-size: 15px; background: #ffffff; padding: 24px;',
+          h1: 'font-size: 22px; font-weight: bold; color: #ffffff; margin: 28px 0 20px 0; padding: 18px 24px; background: linear-gradient(135deg, #ec4899 0%, #f472b6 50%, #fb7185 100%); border-radius: 20px; text-align: center; line-height: 1.4; box-shadow: 0 4px 16px rgba(236, 72, 153, 0.4);',
+          h2: 'font-size: 18px; font-weight: bold; color: #831843; margin: 24px 0 16px 0; padding: 12px 18px; background: linear-gradient(135deg, #fce7f3 0%, #fbcfe8 100%); border-radius: 12px; text-align: center; line-height: 1.4;',
+          h3: 'font-size: 16px; font-weight: bold; color: #be185d; margin: 20px 0 12px 0; padding: 10px 16px; background: #fdf2f8; border-left: 4px solid #f472b6; border-radius: 0 8px 8px 0; line-height: 1.4;',
+          paragraph: 'margin: 14px 0; line-height: 1.85; color: #44403c; font-size: 15px;',
+          listContainer: 'margin: 20px 0; padding: 16px 20px; background: linear-gradient(135deg, #fce7f3 0%, #fdf2f8 100%); border-radius: 12px;',
+          listItem: 'margin: 10px 0; line-height: 1.8; color: #44403c; font-size: 15px; display: flex; align-items: flex-start;',
+          listMarker: 'color: #ec4899; margin-right: 10px; font-size: 16px; flex-shrink: 0;',
+          spacing: 'height: 14px;'
+        }
+      },
+      'coffee-brown': {
+        id: 'coffee-brown',
+        name: '咖啡棕',
+        category: '丰富装饰',
+        style: {
+          container: 'font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; line-height: 1.75; color: #3d3d3d; font-size: 15px; background: linear-gradient(180deg, #fefce8 0%, #fef9c3 100%); padding: 24px;',
+          h1: 'font-size: 22px; font-weight: bold; color: #ffffff; margin: 28px 0 20px 0; padding: 16px 24px; background: linear-gradient(135deg, #78350f 0%, #92400e 100%); border-radius: 8px; text-align: center; line-height: 1.4; box-shadow: 0 4px 12px rgba(120, 53, 15, 0.3);',
+          h2: 'font-size: 18px; font-weight: bold; color: #78350f; margin: 24px 0 16px 0; padding: 12px 18px; background: #fef3c7; border-left: 5px solid #a16207; border-radius: 0 8px 8px 0; line-height: 1.4;',
+          h3: 'font-size: 16px; font-weight: bold; color: #92400e; margin: 20px 0 12px 0; padding: 10px 16px; background: #fef9c3; border-left: 3px solid #ca8a04; border-radius: 0 6px 6px 0; line-height: 1.4;',
+          paragraph: 'margin: 14px 0; line-height: 1.85; color: #44403c; font-size: 15px;',
+          listContainer: 'margin: 20px 0; padding: 16px 20px; background: #fef3c7; border-radius: 8px;',
+          listItem: 'margin: 10px 0; line-height: 1.8; color: #44403c; font-size: 15px; display: flex; align-items: flex-start;',
+          listMarker: 'color: #78350f; margin-right: 10px; font-size: 16px; flex-shrink: 0; font-weight: bold;',
+          spacing: 'height: 14px;'
+        }
+      },
+      'midnight-dark': {
+        id: 'midnight-dark',
+        name: '午夜深蓝',
+        category: '丰富装饰',
+        style: {
+          container: 'font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; line-height: 1.75; color: #e2e8f0; font-size: 15px; background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%); padding: 24px;',
+          h1: 'font-size: 22px; font-weight: bold; color: #38bdf8; margin: 28px 0 20px 0; padding: 16px 24px; background: linear-gradient(135deg, #1e3a5f 0%, #0f172a 100%); border: 1px solid #38bdf8; border-radius: 8px; text-align: center; line-height: 1.4; box-shadow: 0 0 20px rgba(56, 189, 248, 0.2);',
+          h2: 'font-size: 18px; font-weight: bold; color: #7dd3fc; margin: 24px 0 16px 0; padding: 12px 18px; background: rgba(56, 189, 248, 0.1); border-left: 4px solid #38bdf8; border-radius: 0 8px 8px 0; line-height: 1.4;',
+          h3: 'font-size: 16px; font-weight: bold; color: #bae6fd; margin: 20px 0 12px 0; padding: 10px 16px; background: rgba(56, 189, 248, 0.05); border-left: 3px solid #7dd3fc; border-radius: 0 6px 6px 0; line-height: 1.4;',
+          paragraph: 'margin: 14px 0; line-height: 1.85; color: #cbd5e1; font-size: 15px;',
+          listContainer: 'margin: 20px 0; padding: 16px 20px; background: rgba(56, 189, 248, 0.05); border-radius: 8px; border: 1px solid rgba(56, 189, 248, 0.2);',
+          listItem: 'margin: 10px 0; line-height: 1.8; color: #cbd5e1; font-size: 15px; display: flex; align-items: flex-start;',
+          listMarker: 'color: #38bdf8; margin-right: 10px; font-size: 16px; flex-shrink: 0;',
+          spacing: 'height: 14px;'
+        }
+      },
+      'cherry-blossom': {
+        id: 'cherry-blossom',
+        name: '樱花季',
+        category: '丰富装饰',
+        style: {
+          container: 'font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; line-height: 1.75; color: #333333; font-size: 15px; background: linear-gradient(180deg, #fff1f2 0%, #ffe4e6 100%); padding: 24px;',
+          h1: 'font-size: 22px; font-weight: bold; color: #9f1239; margin: 28px 0 20px 0; padding: 16px 24px; background: linear-gradient(135deg, #fda4af 0%, #f43f5e 100%); border-radius: 50% 50% 20% 20%; text-align: center; line-height: 1.4; box-shadow: 0 4px 16px rgba(244, 63, 94, 0.3);',
+          h2: 'font-size: 18px; font-weight: bold; color: #be123c; margin: 24px 0 16px 0; padding: 12px 18px; background: #ffe4e6; border-left: 4px solid #fb7185; border-radius: 0 12px 12px 0; line-height: 1.4;',
+          h3: 'font-size: 16px; font-weight: bold; color: #e11d48; margin: 20px 0 12px 0; padding: 10px 16px; background: #fff1f2; border-left: 3px solid #fda4af; border-radius: 0 8px 8px 0; line-height: 1.4;',
+          paragraph: 'margin: 14px 0; line-height: 1.85; color: #44403c; font-size: 15px;',
+          listContainer: 'margin: 20px 0; padding: 16px 20px; background: #ffe4e6; border-radius: 16px;',
+          listItem: 'margin: 10px 0; line-height: 1.8; color: #44403c; font-size: 15px; display: flex; align-items: flex-start;',
+          listMarker: 'color: #e11d48; margin-right: 10px; font-size: 16px; flex-shrink: 0;',
+          spacing: 'height: 14px;'
+        }
+      }
+    };
+
+    // ============ State ============
+    let currentCategory = null;
+    let currentTemplate = null;
+
+    const CATEGORY_ORDER = ['简约专业', '视觉平衡', '丰富装饰'];
+
+    // ============ Init ============
+    document.addEventListener('DOMContentLoaded', function() {
+      initTabs();
+      setTimeout(formatText, 100);
+    });
+
+    // ============ Functions ============
+    function initTabs() {
+      const tabsContainer = document.getElementById('styleTabs');
+      tabsContainer.innerHTML = '';
+
+      const categories = {};
+      Object.values(TEMPLATES).forEach(t => {
+        if (!categories[t.category]) {
+          categories[t.category] = [];
+        }
+        categories[t.category].push(t);
+      });
+
+      const sortedCategories = CATEGORY_ORDER.filter(c => categories[c]).concat(
+        Object.keys(categories).filter(c => !CATEGORY_ORDER.includes(c))
+      );
+
+      if (sortedCategories.length === 0) return;
+
+      if (!currentCategory) {
+        currentCategory = sortedCategories[0];
+        currentTemplate = categories[currentCategory][0].id;
+      }
+
+      sortedCategories.forEach((catName, catIndex) => {
+        const templates = categories[catName];
+
+        const group = document.createElement('div');
+        group.className = 'category-group';
+
+        const catBtn = document.createElement('button');
+        catBtn.className = 'tab category-tab' + (catIndex === 0 ? ' active' : '');
+        catBtn.textContent = catName;
+        catBtn.onclick = () => toggleCategory(catName);
+
+        const templatesContainer = document.createElement('div');
+        templatesContainer.className = 'templates-container' + (catIndex === 0 ? ' expanded' : '');
+        templatesContainer.id = `templates-${catName}`;
+
+        templates.forEach((tpl, tIndex) => {
+          const tplBtn = document.createElement('button');
+          tplBtn.className = 'tab secondary-tab' + (catIndex === 0 && tIndex === 0 ? ' active' : '');
+          tplBtn.textContent = tpl.name;
+          tplBtn.onclick = () => switchTemplate(tpl.id, catName);
+          templatesContainer.appendChild(tplBtn);
+        });
+
+        group.appendChild(catBtn);
+        group.appendChild(templatesContainer);
+        tabsContainer.appendChild(group);
+      });
+    }
+
+    function toggleCategory(catName) {
+      document.querySelectorAll('.category-group').forEach(group => {
+        const catBtn = group.querySelector('.category-tab');
+        const templatesContainer = group.querySelector('.templates-container');
+        const isCurrent = catBtn.textContent === catName;
+
+        if (isCurrent) {
+          catBtn.classList.toggle('active');
+          templatesContainer.classList.toggle('expanded');
+        } else {
+          catBtn.classList.remove('active');
+          templatesContainer.classList.remove('expanded');
+        }
+      });
+      currentCategory = catName;
+    }
+
+    function switchTemplate(templateId, categoryName) {
+      currentTemplate = templateId;
+      if (categoryName) currentCategory = categoryName;
+
+      document.querySelectorAll('.secondary-tab').forEach(tab => {
+        tab.classList.remove('active');
+      });
+
+      const activeTab = Array.from(document.querySelectorAll('.secondary-tab')).find(tab => {
+        return tab.textContent === TEMPLATES[templateId].name;
+      });
+      if (activeTab) activeTab.classList.add('active');
+
+      formatText();
+    }
+
+    function formatText() {
+      const inputText = document.getElementById('inputText').value;
+      const previewArea = document.getElementById('previewArea');
+
+      if (!inputText.trim()) {
+        previewArea.innerHTML = '<p class="placeholder">左侧输入内容后，这里将显示排版效果...</p>';
+        return;
+      }
+
+      const template = TEMPLATES[currentTemplate] || TEMPLATES[Object.keys(TEMPLATES)[0]];
+      const formattedHTML = parseAndFormat(inputText, template.style);
+      previewArea.innerHTML = formattedHTML;
+    }
+
+    function parseAndFormat(text, style) {
+      const lines = text.split('\n');
+      let html = '<div style="' + style.container + '">';
+      let inList = false;
+
+      for (let i = 0; i < lines.length; i++) {
+        const trimmedLine = lines[i].trim();
+
+        if (!trimmedLine) {
+          if (inList) {
+            html += '</ul>';
+            inList = false;
+          }
+          html += '<div style="' + style.spacing + '"></div>';
+          continue;
+        }
+
+        // 一级标题：一、二、三
+        if (/^[一二三四五六七八九十百]+[、\.]/.test(trimmedLine)) {
+          if (inList) { html += '</ul>'; inList = false; }
+          html += '<h2 style="' + style.h1 + '">' + escapeHtml(trimmedLine) + '</h2>';
+          continue;
+        }
+
+        // 二级标题：（一）（二）
+        if (/^[（(][一二三四五六七八九十百]+[)）]/.test(trimmedLine)) {
+          if (inList) { html += '</ul>'; inList = false; }
+          html += '<h3 style="' + style.h2 + '">' + escapeHtml(trimmedLine) + '</h3>';
+          continue;
+        }
+
+        // 三级标题：1、2、3
+        if (/^\d+[、\.]/.test(trimmedLine)) {
+          if (inList) { html += '</ul>'; inList = false; }
+          html += '<h4 style="' + style.h3 + '">' + escapeHtml(trimmedLine) + '</h4>';
+          continue;
+        }
+
+        // 列表项
+        if (/^[-•]/.test(trimmedLine)) {
+          if (!inList) {
+            html += '<ul style="' + style.listContainer + '">';
+            inList = true;
+          }
+          const item = trimmedLine.replace(/^[-•]\s*/, '');
+          html += '<li style="' + style.listItem + '"><span style="' + style.listMarker + '">•</span><span>' + escapeHtml(item) + '</span></li>';
+          continue;
+        }
+
+        // 段落
+        if (inList) { html += '</ul>'; inList = false; }
+        html += '<p style="' + style.paragraph + '">' + escapeHtml(trimmedLine) + '</p>';
+      }
+
+      if (inList) html += '</ul>';
+      html += '</div>';
+      return html;
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    function clearInput() {
+      document.getElementById('inputText').value = '';
+      document.getElementById('previewArea').innerHTML = '<p class="placeholder">左侧输入内容后，这里将显示排版效果...</p>';
+    }
+
+    function showToast(message) {
+      const overlay = document.getElementById('toastOverlay');
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toastMessage');
+      toastMsg.textContent = message;
+
+      overlay.classList.add('show');
+      toast.classList.add('show');
+
+      setTimeout(() => {
+        overlay.classList.remove('show');
+        toast.classList.remove('show');
+      }, 2500);
+    }
+
+    function copyPrompt() {
+      const promptText = document.getElementById('aiPromptText').textContent;
+
+      navigator.clipboard.writeText(promptText).then(() => {
+        const btn = document.getElementById('btnCopyPrompt');
+        const original = btn.textContent;
+        btn.textContent = '✓ 已复制';
+        btn.style.background = '#10b981';
+        setTimeout(() => {
+          btn.textContent = original;
+          btn.style.background = '';
+        }, 2500);
+        showToast('提示词已复制，发给 AI 使用');
+      }).catch(() => {
+        const ta = document.createElement('textarea');
+        ta.value = promptText;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('提示词已复制，发给 AI 使用');
+      });
+    }
+
+    function copyToClipboard() {
+      const previewArea = document.getElementById('previewArea');
+      const htmlContent = previewArea.innerHTML;
+
+      if (htmlContent.includes('placeholder')) {
+        alert('请先在左侧输入内容');
+        return;
+      }
+
+      const plainText = previewArea.innerText;
+
+      if (navigator.clipboard && typeof ClipboardItem !== 'undefined') {
+        navigator.clipboard.write([
+          new ClipboardItem({
+            'text/html': new Blob([htmlContent], { type: 'text/html' }),
+            'text/plain': new Blob([plainText], { type: 'text/plain' })
+          })
+        ]).then(() => {
+          const btn = document.getElementById('btnCopyMain');
+          const original = btn.textContent;
+          btn.textContent = '✓ 已复制';
+          btn.style.background = '#10b981';
+          setTimeout(() => {
+            btn.textContent = original;
+            btn.style.background = '';
+          }, 2500);
+          showToast('已复制到剪贴板，可直接粘贴到公众号');
+        }).catch(() => {
+          fallbackCopy(plainText);
+        });
+      } else {
+        fallbackCopy(plainText);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      const success = document.execCommand('copy');
+      document.body.removeChild(ta);
+
+      const btn = document.getElementById('btnCopyMain');
+      const original = btn.textContent;
+      btn.textContent = success ? '✓ 已复制' : '复制失败';
+      btn.style.background = success ? '#10b981' : '#dc2626';
+      setTimeout(() => {
+        btn.textContent = original;
+        btn.style.background = '';
+      }, 2500);
+    }
+
+    // Input event listener with debounce
+    let debounceTimer;
+    document.getElementById('inputText').addEventListener('input', () => {
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(formatText, 300);
+    });
+    document.getElementById('inputText').addEventListener('paste', () => {
+      setTimeout(formatText, 0);
+    });
+  </script>
+</body>
+</html>
